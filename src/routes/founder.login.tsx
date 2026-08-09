@@ -31,22 +31,31 @@ function FounderLogin() {
     event.preventDefault();
     setBusy(true);
     setError(null);
-    const result = await login({ data: { passcode } });
-    if (!result.ok) {
+    try {
+      const result = await login({ data: { passcode } });
+      if (!result.ok) {
+        setPasscode("");
+        setError(
+          result.reason === "not_configured"
+            ? result.missing.length
+              ? `Server is missing: ${result.missing.join(", ")}. Add these environment variables to your deployment.`
+              : "Founder account sign-in is unavailable on this deployment. Check the founder email and account password."
+            : "Incorrect passcode.",
+        );
+        return;
+      }
+      const { error: sessionError } = await supabase.auth.setSession({
+        access_token: result.access_token,
+        refresh_token: result.refresh_token,
+      });
+      if (sessionError) throw sessionError;
+      await navigate({ to: "/founder/dashboard" });
+    } catch (loginError) {
+      console.error("Founder sign-in failed", loginError);
+      setError("Could not sign in. Please try again.");
+    } finally {
       setBusy(false);
-      setPasscode("");
-      setError(
-        result.reason === "not_configured"
-          ? "Founder access is not configured yet."
-          : "Incorrect passcode.",
-      );
-      return;
     }
-    await supabase.auth.setSession({
-      access_token: result.access_token,
-      refresh_token: result.refresh_token,
-    });
-    await navigate({ to: "/founder/dashboard" });
   }
 
   return (

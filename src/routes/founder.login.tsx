@@ -3,7 +3,7 @@ import { useServerFn } from "@tanstack/react-start";
 import { useState } from "react";
 import { KeyRound, Loader2 } from "lucide-react";
 
-import logoAsset from "@/assets/lepdo-logo.png.asset.json";
+import logo from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
 import { founderLogin } from "@/lib/founder.functions";
 
@@ -64,7 +64,7 @@ function FounderLogin() {
         onSubmit={onSubmit}
         className="w-full max-w-sm rounded-3xl bg-background p-8 text-center shadow-lift"
       >
-        <img src={logoAsset.url} alt="LEPDO" width={160} height={78} className="mx-auto h-10 w-auto" />
+        <img src={logo} alt="LEPDO" width={160} height={78} className="mx-auto h-10 w-auto" />
         <h1 className="mt-6 font-display text-3xl text-foreground">Founder access</h1>
         <p className="mt-2 text-sm text-muted-foreground">Enter your private passcode to continue.</p>
 

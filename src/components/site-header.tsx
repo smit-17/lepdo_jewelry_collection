@@ -2,8 +2,7 @@ import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
 import { Menu } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
-
-import logoAsset from "@/assets/lepdo-logo-main.png.asset.json";
+import logo from "@/assets/logo.png";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { fetchCategories, categoryTree } from "@/lib/catalogue";
 
@@ -90,7 +89,7 @@ export function SiteHeader() {
           className="pointer-events-auto absolute left-1/2 top-1/2 z-10 -translate-x-1/2 -translate-y-1/2 cursor-pointer rounded-md p-2 transition-all duration-300 hover:scale-105 hover:opacity-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent active:scale-95"
         >
           <img
-            src={logoAsset.url}
+            src={logo}
             alt="LEPDO fine jewellery"
             width={280}
             height={80}

@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import { LogOut, Package, PlusCircle, Save, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 
-import logoAsset from "@/assets/lepdo-logo.png.asset.json";
+import logo from "@/assets/logo.png";
 import { supabase } from "@/integrations/supabase/client";
 import { Input } from "@/components/ui/input";
 import { StoredImage } from "@/components/stored-image";
@@ -298,7 +298,7 @@ function Dashboard() {
       <header className="sticky top-0 z-30 border-b border-border bg-primary text-primary-foreground">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between gap-4 px-4 py-4 sm:px-6">
           <div className="flex items-center gap-4">
-            <img src={logoAsset.url} alt="LEPDO" width={140} height={68} className="h-8 w-auto" />
+            <img src={logo} alt="LEPDO" width={140} height={68} className="h-8 w-auto" />
             <span className="hidden text-xs uppercase tracking-[0.3em] opacity-70 sm:inline">
               Founder dashboard
             </span>

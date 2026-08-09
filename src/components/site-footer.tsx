@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Instagram, MessageCircle } from "lucide-react";
 
-import logoAsset from "@/assets/lepdo-logo.png.asset.json";
+import logo from "@/assets/ogo.png";
 import { FooterNavLinks } from "@/components/footer-nav-links";
 import { fetchSettings } from "@/lib/catalogue";
 import { track } from "@/lib/analytics";
@@ -14,7 +14,7 @@ export function SiteFooter() {
   return (
     <footer className="mt-14 bg-primary text-primary-foreground">
       <div className="mx-auto flex w-full max-w-7xl flex-col items-center gap-4 px-6 py-8 text-center">
-        <img src={logoAsset.url} alt="LEPDO" width={150} height={72} className="h-8 w-auto" />
+        <img src={logo} alt="LEPDO" width={150} height={72} className="h-8 w-auto" />
         <p className="text-sm text-accent">
           {settings?.footer_tagline || "Luxury That Feels Personal."}
         </p>

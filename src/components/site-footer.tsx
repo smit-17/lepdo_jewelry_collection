@@ -2,7 +2,7 @@ import { Link } from "@tanstack/react-router";
 import { useQuery } from "@tanstack/react-query";
 import { Instagram, MessageCircle } from "lucide-react";
 
-import logo from "@/assets/ogo.png";
+import logo from "@/assets/logo.png";
 import { FooterNavLinks } from "@/components/footer-nav-links";
 import { fetchSettings } from "@/lib/catalogue";
 import { track } from "@/lib/analytics";

@@ -1,16 +1,38 @@
 import { useEffect, useState } from "react";
 import { Link, useRouterState } from "@tanstack/react-router";
-import { Menu } from "lucide-react";
+import { Menu, Heart, FolderHeart, Home, Instagram, MessageCircle, Mail, Phone, Lock } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import logo from "@/assets/logo.png";
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
-import { fetchCategories, categoryTree } from "@/lib/catalogue";
+import { fetchCategories, categoryTree, fetchSettings } from "@/lib/catalogue";
+import { track } from "@/lib/analytics";
+import { useFavourites, useHydrated, useSelection } from "@/lib/local-store";
+
 
 export function SiteHeader() {
   const [menuOpen, setMenuOpen] = useState(false);
   const pathname = useRouterState({ select: (s) => s.location.pathname });
 
   const { data: categories = [] } = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
+  const { data: settings } = useQuery({ queryKey: ["settings"], queryFn: fetchSettings });
+  const hydrated = useHydrated();
+  const favourites = useFavourites();
+  const selection = useSelection();
+  const digits = (settings?.whatsapp_number ?? "+91 91737 76393").replace(/[^0-9]/g, "");
+  const phone = settings?.company_phone || "+91 91737 76393";
+  const email = settings?.company_email || "info@lepdo.com";
+
+  const navLinks = [
+    { to: "/", label: "Home", icon: Home, count: 0 },
+    { to: "/saved", label: "Favourites", icon: Heart, count: hydrated ? favourites.count : 0 },
+    {
+      to: "/selection",
+      label: "Selected Collection",
+      icon: FolderHeart,
+      count: hydrated ? selection.count : 0,
+    },
+  ] as const;
+
 
   useEffect(() => {
     setMenuOpen(false);
@@ -23,11 +45,10 @@ export function SiteHeader() {
       <div className="relative mx-auto flex h-20 w-full max-w-7xl items-center justify-between px-2 sm:px-4">
 
         <div className="flex items-center justify-start">
-          <div className="size-11 sm:hidden" aria-hidden />
           <Sheet open={menuOpen} onOpenChange={setMenuOpen}>
             <SheetTrigger
               aria-label="Open menu"
-              className="hidden size-11 items-center justify-center rounded-full text-primary transition-colors hover:bg-secondary active:bg-secondary sm:inline-flex"
+              className="inline-flex size-11 items-center justify-center rounded-full text-primary transition-colors hover:bg-secondary active:bg-secondary"
             >
               <Menu className="size-5" />
             </SheetTrigger>
@@ -77,6 +98,90 @@ export function SiteHeader() {
                       </div>
                     </div>
                   ))}
+                </div>
+
+                <div className="mt-6 space-y-3 border-t border-border pt-5">
+                  <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">
+                    Contact &amp; Information
+                  </p>
+                  <img src={logo} alt="LEPDO" width={150} height={44} className="h-8 w-auto" />
+                  <p className="font-display text-sm text-accent">
+                    {settings?.footer_tagline || "Luxury That Feels Personal"}
+                  </p>
+
+                  <ul className="space-y-2 text-sm">
+                    {navLinks.map(({ to, label, icon: Icon, count }) => (
+                      <li key={to}>
+                        <Link
+                          to={to}
+                          onClick={closeMenu}
+                          className="inline-flex items-center gap-2 text-foreground transition-colors hover:text-accent"
+                        >
+                          <Icon className="size-4" />
+                          {label}
+                          {count > 0 && (
+                            <span className="flex h-4 min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-accent-foreground">
+                              {count}
+                            </span>
+                          )}
+                        </Link>
+                      </li>
+                    ))}
+                  </ul>
+
+                  <ul className="space-y-2 border-t border-border pt-4 text-sm">
+                    <li>
+                      <a
+                        href={`https://wa.me/${digits}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => track("whatsapp_click")}
+                        className="inline-flex items-center gap-2 break-all text-foreground hover:text-accent"
+                      >
+                        <MessageCircle className="size-4 shrink-0" /> {settings?.whatsapp_number || "+91 91737 76393"}
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href={`tel:${phone.replace(/\s/g, "")}`}
+                        className="inline-flex items-center gap-2 break-all text-foreground hover:text-accent"
+                      >
+                        <Phone className="size-4 shrink-0" /> {phone}
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href={`mailto:${email}`}
+                        className="inline-flex items-center gap-2 break-all text-foreground hover:text-accent"
+                      >
+                        <Mail className="size-4 shrink-0" /> {email}
+                      </a>
+                    </li>
+                    <li>
+                      <a
+                        href={settings?.instagram_url || "https://instagram.com/lepdo"}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={() => track("instagram_click")}
+                        className="inline-flex items-center gap-2 text-foreground hover:text-accent"
+                      >
+                        <Instagram className="size-4 shrink-0" /> Instagram
+                      </a>
+                    </li>
+                    <li>
+                      <Link
+                        to="/founder/login"
+                        onClick={closeMenu}
+                        className="inline-flex items-center gap-2 text-foreground hover:text-accent"
+                      >
+                        <Lock className="size-4 shrink-0" /> Founder Panel
+                      </Link>
+                    </li>
+                  </ul>
+
+                  <p className="pt-2 text-xs text-muted-foreground">
+                    © {new Date().getFullYear()} LEPDO
+                  </p>
                 </div>
               </nav>
             </SheetContent>

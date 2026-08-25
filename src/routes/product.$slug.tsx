@@ -40,9 +40,9 @@ export const Route = createFileRoute("/product/$slug")({
 function Detail({ label, value }: { label: string; value: string | null | undefined }) {
   if (!value) return null;
   return (
-    <div className="flex justify-between gap-4 border-b border-border py-2.5 text-sm">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="text-right font-medium capitalize text-foreground">{value}</span>
+    <div className="grid grid-cols-[auto_minmax(0,1fr)] items-baseline gap-4 border-b border-border py-2.5 text-sm">
+      <span className="shrink-0 text-muted-foreground">{label}</span>
+      <span className="break-words text-right font-medium capitalize text-foreground">{value}</span>
     </div>
   );
 }
@@ -77,11 +77,13 @@ function ProductPage() {
 
   if (isLoading) {
     return (
-      <div className="mx-auto grid w-full max-w-6xl gap-8 px-4 py-8 md:grid-cols-2 sm:px-6">
-        <div className="aspect-square animate-pulse rounded-2xl bg-muted" />
-        <div className="space-y-4">
+      <div className="mx-auto grid w-full max-w-6xl gap-6 overflow-x-hidden px-4 py-6 md:grid-cols-2 md:gap-8 sm:px-6">
+        <div className="aspect-square w-full animate-pulse rounded-2xl bg-muted" />
+        <div className="space-y-3">
+          <div className="h-3 w-24 animate-pulse rounded bg-muted" />
           <div className="h-8 w-2/3 animate-pulse rounded bg-muted" />
           <div className="h-4 w-1/2 animate-pulse rounded bg-muted" />
+          <div className="h-12 w-full animate-pulse rounded-full bg-muted" />
         </div>
       </div>
     );
@@ -97,19 +99,23 @@ function ProductPage() {
   const url = typeof window !== "undefined" ? window.location.href : "";
 
   return (
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6">
-      <nav className="flex flex-wrap items-center gap-1 text-xs text-muted-foreground">
-        <Link to="/" className="hover:text-accent">Home</Link>
-        <ChevronRight className="size-3" />
-        <Link to="/" search={{ gender: product.gender, page: 1 }} className="capitalize hover:text-accent">
+    <div className="mx-auto w-full max-w-6xl overflow-x-hidden px-4 py-5 sm:px-6">
+      <nav className="flex min-w-0 items-center gap-1 text-xs text-muted-foreground">
+        <Link to="/" className="shrink-0 hover:text-accent">Home</Link>
+        <ChevronRight className="size-3 shrink-0" />
+        <Link
+          to="/"
+          search={{ gender: product.gender, page: 1 }}
+          className="shrink-0 capitalize hover:text-accent"
+        >
           {product.gender}
         </Link>
-        <ChevronRight className="size-3" />
-        <span className="text-foreground">{product.name}</span>
+        <ChevronRight className="size-3 shrink-0" />
+        <span className="min-w-0 truncate text-foreground">{product.name}</span>
       </nav>
 
-      <div className="mt-5 grid gap-8 md:grid-cols-2">
-        <div>
+      <div className="mt-4 grid min-w-0 gap-6 md:mt-5 md:grid-cols-2 md:gap-8">
+        <div className="min-w-0">
           <MobileGallery
             images={images}
             active={active}
@@ -126,31 +132,35 @@ function ProductPage() {
           </div>
 
           {images.length > 1 && (
-            <div className="mt-3 flex gap-3 overflow-x-auto no-scrollbar">
-              {images.map((image, i) => (
-                <button
-                  key={image.id}
-                  type="button"
-                  onClick={() => setActive(i)}
-                  className={cn(
-                    "size-16 shrink-0 overflow-hidden rounded-xl border-2 transition-colors",
-                    i === active ? "border-accent" : "border-transparent",
-                  )}
-                >
-                  <StoredImage
-                    reference={image.image_url}
-                    alt={image.alt_text ?? product.name}
-                    className="size-full object-cover"
-                  />
-                </button>
-              ))}
+            <div className="-mx-4 mt-3 max-w-[100vw] overflow-x-auto px-4 no-scrollbar sm:mx-0 sm:max-w-full sm:px-0">
+              <div className="flex w-max gap-3 snap-x snap-mandatory">
+                {images.map((image, i) => (
+                  <button
+                    key={image.id}
+                    type="button"
+                    onClick={() => setActive(i)}
+                    className={cn(
+                      "size-16 shrink-0 snap-start overflow-hidden rounded-xl border-2 transition-colors",
+                      i === active ? "border-accent" : "border-transparent",
+                    )}
+                  >
+                    <StoredImage
+                      reference={image.image_url}
+                      alt={image.alt_text ?? product.name}
+                      className="size-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
             </div>
           )}
         </div>
 
-        <div>
-          <p className="text-xs uppercase tracking-[0.3em] text-accent">{product.sku}</p>
-          <h1 className="mt-2 font-display text-3xl text-foreground sm:text-4xl">{product.name}</h1>
+        <div className="min-w-0">
+          <p className="text-[11px] uppercase tracking-[0.3em] text-accent">{product.sku}</p>
+          <h1 className="mt-2 break-words font-display text-2xl leading-tight text-foreground sm:text-4xl">
+            {product.name}
+          </h1>
 
           <div className="mt-5">
             <Detail label="Gender" value={product.gender} />
@@ -158,7 +168,7 @@ function ProductPage() {
             <Detail label="Subcategory" value={subcategory?.name ?? null} />
           </div>
 
-          <div className="mt-6 flex flex-wrap items-center gap-3">
+          <div className="mt-6 grid min-w-0 grid-cols-1 items-center gap-3 sm:flex sm:gap-3">
             <button
               type="button"
               onClick={() =>
@@ -167,20 +177,21 @@ function ProductPage() {
                   sourceUrl: url,
                 })
               }
-              className="group relative inline-flex min-w-[15rem] flex-1 items-center justify-center gap-3 overflow-hidden rounded-full bg-primary px-7 py-4 text-sm font-semibold tracking-wide text-primary-foreground shadow-lift transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0"
+              className="group relative inline-flex min-w-0 flex-1 items-center justify-center gap-2 overflow-hidden rounded-full bg-primary px-4 py-3.5 text-sm font-semibold tracking-wide text-primary-foreground shadow-lift transition-all duration-300 hover:-translate-y-0.5 active:translate-y-0 sm:gap-3 sm:px-7 sm:py-4"
             >
               <span className="pointer-events-none absolute inset-0 bg-gold-gradient opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
-              <span className="relative z-10 inline-flex size-8 items-center justify-center rounded-full bg-accent text-accent-foreground transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground">
+              <span className="relative z-10 inline-flex size-7 shrink-0 items-center justify-center rounded-full bg-accent text-accent-foreground transition-colors duration-300 group-hover:bg-primary group-hover:text-primary-foreground sm:size-8">
                 <MessageCircle className="size-4" />
               </span>
-              <span className="relative z-10 transition-colors duration-300 group-hover:text-accent-foreground">
+              <span className="relative z-10 truncate transition-colors duration-300 group-hover:text-accent-foreground">
                 Enquire on WhatsApp
               </span>
             </button>
+            <div className="flex items-center justify-center gap-3 sm:contents">
             <button
               type="button"
               onClick={() => favourites.toggle(product.id)}
-              className="inline-flex size-12 items-center justify-center rounded-full border border-border transition-colors hover:border-accent"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border transition-colors hover:border-accent sm:size-12"
               aria-label="Save to favourites"
             >
               <Heart className={cn("size-5", saved && "fill-current text-accent")} />
@@ -188,7 +199,7 @@ function ProductPage() {
             <button
               type="button"
               onClick={() => selection.toggle(product.id)}
-              className="inline-flex size-12 items-center justify-center rounded-full border border-border transition-colors hover:border-accent"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border transition-colors hover:border-accent sm:size-12"
               aria-label="Add to selected collection"
             >
               {picked ? <Check className="size-5 text-accent" /> : <Plus className="size-5" />}
@@ -196,19 +207,20 @@ function ProductPage() {
             <button
               type="button"
               onClick={() => void shareProduct({ name: product.name, sku: product.sku, url })}
-              className="inline-flex size-12 items-center justify-center rounded-full border border-border transition-colors hover:border-accent"
+              className="inline-flex size-11 shrink-0 items-center justify-center rounded-full border border-border transition-colors hover:border-accent sm:size-12"
               aria-label="Share product"
             >
               <Share2 className="size-5" />
             </button>
+            </div>
           </div>
         </div>
       </div>
 
       {related && related.products.length > 1 && (
-        <section className="mt-14">
-          <h2 className="font-display text-2xl text-foreground">You may also like</h2>
-          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
+        <section className="mt-12 sm:mt-14">
+          <h2 className="font-display text-xl text-foreground sm:text-2xl">You may also like</h2>
+          <div className="mt-4 grid grid-cols-2 gap-3 sm:mt-5 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4">
             {related.products
               .filter((p) => p.id !== product.id)
               .slice(0, 4)

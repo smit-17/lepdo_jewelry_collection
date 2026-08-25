@@ -1,0 +1,1 @@
+alter table public.website_settings alter column company_phone set default '+91 91737 76393';

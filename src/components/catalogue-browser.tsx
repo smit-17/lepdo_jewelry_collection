@@ -1,6 +1,6 @@
 import { useNavigate } from "@tanstack/react-router";
-import { useQuery } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useInfiniteQuery, useQuery } from "@tanstack/react-query";
+import { useEffect, useRef, useState } from "react";
 import { X } from "lucide-react";
 
 import { ProductCard, ProductCardSkeleton } from "@/components/product-card";
@@ -9,7 +9,6 @@ import {
   categoryTree,
   fetchCategories,
   fetchProducts,
-  PAGE_SIZE,
   type ProductQuery,
 } from "@/lib/catalogue";
 import { cn } from "@/lib/utils";
@@ -47,16 +46,53 @@ export function CatalogueBrowser({
 
   const { data: categories = [] } = useQuery({ queryKey: ["categories"], queryFn: fetchCategories });
   const gender = search.gender ?? "women";
-  const query: ProductQuery = { ...search, gender, pageSize: PAGE_SIZE };
-  const { data, isLoading } = useQuery({
-    queryKey: ["products", "list", { ...search, gender }],
-    queryFn: () => fetchProducts(query),
+
+  // 6 rows per batch — columns are responsive (2 / 3 / 4)
+  const [columns, setColumns] = useState(4);
+  useEffect(() => {
+    const compute = () => {
+      const w = window.innerWidth;
+      setColumns(w >= 1024 ? 4 : w >= 640 ? 3 : 2);
+    };
+    compute();
+    window.addEventListener("resize", compute);
+    return () => window.removeEventListener("resize", compute);
+  }, []);
+  const batchSize = columns * 6;
+
+  const filters = {
+    gender,
+    category: search.category,
+    subcategory: search.subcategory,
+    q: search.q,
+  };
+
+  const { data, isLoading, fetchNextPage, hasNextPage, isFetchingNextPage } = useInfiniteQuery({
+    queryKey: ["products", "infinite", { ...filters, batchSize }],
+    initialPageParam: 1,
+    queryFn: ({ pageParam }) =>
+      fetchProducts({ ...filters, page: pageParam, pageSize: batchSize } as ProductQuery),
+    getNextPageParam: (last) => (last.page < last.totalPages ? last.page + 1 : undefined),
   });
+
+  const products = data?.pages.flatMap((p) => p.products) ?? [];
+
+  const sentinel = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    const el = sentinel.current;
+    if (!el) return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        if (entries[0]?.isIntersecting && hasNextPage && !isFetchingNextPage) void fetchNextPage();
+      },
+      { rootMargin: "600px 0px" },
+    );
+    io.observe(el);
+    return () => io.disconnect();
+  }, [hasNextPage, isFetchingNextPage, fetchNextPage]);
 
   const tree = categoryTree(categories, gender);
   const activeMain = tree.find((c) => c.id === search.category);
-  const page = search.page ?? 1;
-  const totalPages = data?.totalPages ?? 1;
 
   useEffect(() => {
     track("homepage_visit");
@@ -169,55 +205,28 @@ export function CatalogueBrowser({
       {/* Product grid */}
       <div className="mt-10 grid grid-cols-2 gap-x-5 gap-y-10 sm:grid-cols-3 sm:gap-x-8 sm:gap-y-14 lg:grid-cols-4">
         {isLoading
-          ? Array.from({ length: 8 }).map((_, i) => <ProductCardSkeleton key={i} />)
-          : data?.products.map((product, i) => (
+          ? Array.from({ length: batchSize }).map((_, i) => <ProductCardSkeleton key={i} />)
+          : products.map((product, i) => (
               <ProductCard key={product.id} product={product} index={i} />
             ))}
       </div>
 
-      {!isLoading && data && data.products.length === 0 && (
+      {!isLoading && products.length === 0 && (
         <div className="py-20 text-center">
           <h2 className="font-display text-2xl text-foreground">No pieces found</h2>
           <p className="mt-2 text-sm text-muted-foreground">Try another category or search term.</p>
         </div>
       )}
 
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <nav className="mt-10 flex flex-wrap items-center justify-center gap-2">
-          <button
-            type="button"
-            disabled={page <= 1}
-            onClick={() => update({ page: page - 1 })}
-            className="rounded-full border border-border px-4 py-2 text-sm text-foreground disabled:opacity-40"
-          >
-            Previous
-          </button>
-          {Array.from({ length: totalPages }).map((_, i) => (
-            <button
-              key={i}
-              type="button"
-              onClick={() => update({ page: i + 1 })}
-              className={cn(
-                "size-9 rounded-full border text-sm transition-colors",
-                page === i + 1
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "border-border text-foreground hover:border-accent",
-              )}
-            >
-              {i + 1}
-            </button>
-          ))}
-          <button
-            type="button"
-            disabled={page >= totalPages}
-            onClick={() => update({ page: page + 1 })}
-            className="rounded-full border border-border px-4 py-2 text-sm text-foreground disabled:opacity-40"
-          >
-            Next
-          </button>
-        </nav>
+      <div ref={sentinel} aria-hidden className="h-px w-full" />
+
+      {isFetchingNextPage && (
+        <div className="flex items-center justify-center py-8" role="status" aria-live="polite">
+          <span className="size-6 animate-spin rounded-full border-2 border-border border-t-accent" />
+          <span className="sr-only">Loading more pieces</span>
+        </div>
       )}
+
     </div>
   );
 }

@@ -11,7 +11,7 @@ const schema = z.object({
   whatsapp_number: z
     .string()
     .trim()
-    .regex(/^\+?[0-9\s-]{8,20}$/, "Enter a valid WhatsApp number, e.g. +971 50 000 0000"),
+    .regex(/^\+[0-9\s-]{8,20}$/, "Enter a valid WhatsApp number, e.g. +91 91737 76393"),
   instagram_url: z
     .string()
     .trim()
@@ -71,10 +71,10 @@ export function SettingsPanel({
   }
 
   const fields: { key: keyof typeof form; label: string; placeholder: string }[] = [
-    { key: "whatsapp_number", label: "WhatsApp number", placeholder: "+971 50 000 0000" },
+    { key: "whatsapp_number", label: "WhatsApp number", placeholder: "+91 91737 76393" },
     { key: "instagram_url", label: "Instagram profile URL", placeholder: "https://instagram.com/lepdo" },
     { key: "company_email", label: "Company email", placeholder: "hello@lepdo.com" },
-    { key: "company_phone", label: "Company phone", placeholder: "+971 50 000 0000" },
+    { key: "company_phone", label: "Company phone", placeholder: "+91 91737 76393" },
     { key: "footer_tagline", label: "Footer tagline", placeholder: "Luxury That Feels Personal." },
   ];
 

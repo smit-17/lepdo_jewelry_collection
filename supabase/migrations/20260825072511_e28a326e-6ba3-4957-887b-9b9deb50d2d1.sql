@@ -1,0 +1,2 @@
+update public.website_settings set whatsapp_number = '+91 91737 76393', company_phone = '+91 91737 76393' where true;
+alter table public.website_settings alter column whatsapp_number set default '+91 91737 76393';
